@@ -3,7 +3,7 @@
 window.DEMO_LIBRARY = {
   "sections": [
     {
-      "title": "How disambiguation works",
+      "title": "Disambiguation Examples",
       "icon": "info",
       "items": [
         {

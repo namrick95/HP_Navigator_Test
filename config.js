@@ -45,7 +45,7 @@ window.DEMO_CONFIG = {
         { label: "Intents", value: "23" },
         { label: "Clarifies", value: "Ink type, product type, personal or business" },
         { label: "Readout", value: "Intent Recognized: <intent>, Attributes: <values>" },
-        { label: "Tip", value: "Start with \"How disambiguation works\", then try your own phrasing" }
+        { label: "Tip", value: "Start with \"Disambiguation Examples\", then try your own phrasing" }
       ]
     },
     note: "Demo prototype built by Genesys. Not a live HP website. Don't enter real personal information."
