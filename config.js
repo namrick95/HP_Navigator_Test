@@ -30,7 +30,7 @@ window.DEMO_CONFIG = {
     tasks: [
       { title: "Instant Ink", subtitle: "Plans, billing, shipments" },
       { title: "Ink, toner and paper", subtitle: "Find the right supplies" },
-      { title: "Small business", subtitle: "Volume quotes and business pricing" },
+      { title: "Business accounts", subtitle: "Volume quotes and business pricing" },
       { title: "Report a scam or safety issue", subtitle: "Suspicious calls, swelling batteries" }
     ]
   },
@@ -42,8 +42,10 @@ window.DEMO_CONFIG = {
     infoCard: {
       title: "How to test",
       rows: [
-        { label: "Intents", value: "21" },
-        { label: "Tip", value: "Try your own phrasing, not just the examples" }
+        { label: "Intents", value: "23" },
+        { label: "Clarifies", value: "Ink type, product type, personal or business" },
+        { label: "Readout", value: "Intent Recognized: <intent>, Attributes: <values>" },
+        { label: "Tip", value: "Start with \"How disambiguation works\", then try your own phrasing" }
       ]
     },
     note: "Demo prototype built by Genesys. Not a live HP website. Don't enter real personal information."

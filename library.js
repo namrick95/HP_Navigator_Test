@@ -1,44 +1,152 @@
-// Generated from the intents in 'HP Navigator Test_v1-0.i3BotFlow'. say lines are the flow's own example phrases.
+// Built from the HP Navigator flow (one category, 23 intents) and its disambiguation design:
+// ink question, product question, segment asked only when missing, readout + reset per loop.
 window.DEMO_LIBRARY = {
   "sections": [
+    {
+      "title": "How disambiguation works",
+      "icon": "info",
+      "items": [
+        {
+          "title": "Ink: cartridges, Instant Ink or All-In Plan",
+          "subtitle": "A general ink request gets one question, then the right intent",
+          "tag": "Disambiguation",
+          "say": [
+            "I need ink for my printer",
+            "all in plan",
+            "personal"
+          ],
+          "expect": "Navigator asks \"Are you looking to buy ink cartridges, or is this for an Instant Ink subscription or an All-In Plan?\" Your answer picks InkTonerSupplies (cartridges, HHO), InstantInk or AllInPlanHPPlus (CSS). Then the flow asks the segment if it is missing.",
+          "passWhen": [
+            "Asks the ink question before choosing an intent",
+            "\"all in plan\" lands on AllInPlanHPPlus, \"Instant Ink\" on InstantInk, \"cartridges\" on InkTonerSupplies",
+            "Never routes a request to buy ink to PrinterTechSupport or a shopping intent"
+          ]
+        },
+        {
+          "title": "Shopping: which product?",
+          "subtitle": "A purchase with no product named gets the product question",
+          "tag": "Disambiguation",
+          "say": [
+            "I need to make a purchase for my company",
+            "computer"
+          ],
+          "expect": "Navigator asks \"Are you shopping for a computer, a printer, or a monitor or accessory?\" and picks ShopComputer, ShopPrinter or ShopMonitorAccessory. \"For my company\" is saved as the business segment, so no segment question follows.",
+          "passWhen": [
+            "Asks the product question",
+            "Lands on ShopComputer (not BusinessAccountPricing)",
+            "Readout shows \"Attributes: business, computer\""
+          ]
+        },
+        {
+          "title": "Segment: asked only when missing",
+          "subtitle": "Personal or business is captured from what you say, or asked once",
+          "tag": "Disambiguation",
+          "say": [
+            "I want to buy a laptop",
+            "personal",
+            "I want to buy a laptop for my business"
+          ],
+          "expect": "After the intent is recognized, the flow checks customer_segment. If you didn't mention it, it asks \"Is this for personal use or for a business?\" If you did (\"for my business\", \"for home\"), it skips the question.",
+          "passWhen": [
+            "First request: segment question asked, \"personal\" accepted on the first try",
+            "Second request: no segment question; readout shows business"
+          ]
+        },
+        {
+          "title": "Readout and \"anything else?\" loop",
+          "subtitle": "Each request ends with the intent and captured attributes, then resets",
+          "tag": "Flow",
+          "say": [
+            "I need ink for my printer",
+            "Instant Ink",
+            "business",
+            "I want to buy a monitor"
+          ],
+          "expect": "Each request ends with \"Intent Recognized: <intent>, Attributes: <segment>, <other saved values>\", then \"Is there anything else I can help you with?\". Attributes are cleared between requests, so the second request shows only its own values.",
+          "passWhen": [
+            "Readout follows the format above",
+            "Second request does not repeat Instant Ink or business from the first",
+            "Second request asks the segment again"
+          ]
+        }
+      ]
+    },
     {
       "title": "Shopping and pricing",
       "icon": "money",
       "items": [
         {
-          "title": "Shop New Purchase",
-          "subtitle": "Wants to buy a new HP product (laptop, desktop, all-in-one, gaming PC, printer,…",
+          "title": "Shop Computer",
+          "subtitle": "Caller wants to buy a new HP laptop, desktop, workstation or Chromebook, or help choosing…",
           "say": [
-            "i want to buy a new laptop",
-            "i'm looking for a laptop for my daughter for college",
-            "can you help me pick out a laptop"
+            "I want to buy a new laptop",
+            "I need a desktop for gaming"
           ],
-          "expect": "Navigator classifies this as ShopNewPurchase. Intent description: Caller wants to buy a new HP product (laptop, desktop, all-in-one, gaming PC, printer, monitor or accessory), needs a recommendation or comparison, checks stock, or wants to order through a sales specialist. Not ink/toner (N11), subscriptions (N12/N13) or multi-unit business quotes (N15). Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches ShopComputer. Caller wants to buy a new HP laptop, desktop, workstation or Chromebook, or help choosing one.",
           "passWhen": [
-            "Recognized intent is ShopNewPurchase",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Recognized intent is ShopComputer",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ShopComputer, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
               "label": "intent",
-              "value": "ShopNewPurchase"
+              "value": "ShopComputer"
+            }
+          ]
+        },
+        {
+          "title": "Shop Printer",
+          "subtitle": "Caller wants to buy a new HP printer (inkjet, laser, all-in-one), or help choosing one.",
+          "say": [
+            "I want to buy a printer",
+            "help me pick a laser printer for my office"
+          ],
+          "expect": "Navigator matches ShopPrinter. Caller wants to buy a new HP printer (inkjet, laser, all-in-one), or help choosing one.",
+          "passWhen": [
+            "Recognized intent is ShopPrinter",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ShopPrinter, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "ShopPrinter"
+            }
+          ]
+        },
+        {
+          "title": "Shop Monitor Accessory",
+          "subtitle": "Caller wants to buy a new HP monitor or accessory (keyboard, mouse, headset, dock, bag, we…",
+          "say": [
+            "I need a new monitor",
+            "I want to buy a wireless mouse and keyboard"
+          ],
+          "expect": "Navigator matches ShopMonitorAccessory. Caller wants to buy a new HP monitor or accessory (keyboard, mouse, headset, dock, bag, webcam), or help choosing one.",
+          "passWhen": [
+            "Recognized intent is ShopMonitorAccessory",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ShopMonitorAccessory, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "ShopMonitorAccessory"
             }
           ]
         },
         {
           "title": "Pricing Promotions Payment",
-          "subtitle": "Asks about deals, promo codes, discount programs (student, military, employee), price…",
+          "subtitle": "Caller asks about prices, deals, promo or coupon codes, discount programs, price matching,…",
           "say": [
             "do you have any deals right now",
-            "is there a sale going on",
             "my promo code isn't working"
           ],
-          "expect": "Navigator classifies this as PricingPromotionsPayment. Intent description: Caller asks about deals, promo codes, discount programs (student, military, employee), price match, HP financing, or can't complete checkout/payment on the HP Store. Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches PricingPromotionsPayment. Caller asks about prices, deals, promo or coupon codes, discount programs, price matching, HP financing, or a payment or checkout problem on the HP Store.",
           "passWhen": [
             "Recognized intent is PricingPromotionsPayment",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: PricingPromotionsPayment, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -48,18 +156,45 @@ window.DEMO_LIBRARY = {
           ]
         },
         {
-          "title": "Ink Toner Supplies",
-          "subtitle": "Wants to find the right ink/toner/paper, buy supplies, or replace a defective cartridge",
+          "title": "Business Account Pricing",
+          "subtitle": "Not for buying or making a purchase for a company or business, even with no product named…",
           "say": [
-            "what ink does my printer use",
-            "which cartridge do i need",
-            "what toner fits my laserjet"
+            "I want to set up a business account",
+            "can I get a volume quote for 50 laptops"
           ],
-          "expect": "Navigator classifies this as InkTonerSupplies. Intent description: Caller wants to find the right ink/toner/paper, buy supplies, or replace a defective cartridge.",
+          "expect": "Navigator matches BusinessAccountPricing. Not for buying or making a purchase for a company or business, even with no product named (that is ShopComputer, ShopPrinter or ShopMonitorAccessory). Only for business-account services: opening or managing an HP business account, volume pricing or quotes, tax-exempt purchasing, fleet or device management, Poly meeting-room devices, or priority commercial support.",
+          "passWhen": [
+            "Recognized intent is BusinessAccountPricing",
+            "Buying for a company with no account or volume ask goes to a shopping intent instead",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: BusinessAccountPricing, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "BusinessAccountPricing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ink and subscriptions",
+      "icon": "person",
+      "items": [
+        {
+          "title": "Ink Toner Supplies",
+          "subtitle": "Caller wants individual HP ink or toner cartridges or paper as a one-time purchase, or a r…",
+          "say": [
+            "I need ink cartridges for my printer",
+            "what toner fits my LaserJet"
+          ],
+          "expect": "Navigator matches InkTonerSupplies. Caller wants individual HP ink or toner cartridges or paper as a one-time purchase, or a replacement for a defective cartridge.",
           "passWhen": [
             "Recognized intent is InkTonerSupplies",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "A plain \"I need ink\" gets the ink question first",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: InkTonerSupplies, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -69,23 +204,42 @@ window.DEMO_LIBRARY = {
           ]
         },
         {
-          "title": "Small Business",
-          "subtitle": "Is a small-business buyer or business customer",
+          "title": "Instant Ink",
+          "subtitle": "Caller has or wants an HP Instant Ink subscription (enrolling, billing, shipments, cancell…",
           "say": [
-            "i want to set up a business account",
-            "do you have business pricing",
-            "i'm buying for my company"
+            "I want to sign up for Instant Ink",
+            "my Instant Ink shipment didn't arrive"
           ],
-          "expect": "Navigator classifies this as SmallBusiness. Intent description: Caller is a small-business buyer or business customer: business account/pricing, volume quotes, tax-exempt buying, fleet/device management, Poly meeting-room devices, commercial or onsite priority support.",
+          "expect": "Navigator matches InstantInk. Caller has or wants an HP Instant Ink subscription (enrolling, billing, shipments, cancelling).",
           "passWhen": [
-            "Recognized intent is SmallBusiness",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Recognized intent is InstantInk",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: InstantInk, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
               "label": "intent",
-              "value": "SmallBusiness"
+              "value": "InstantInk"
+            }
+          ]
+        },
+        {
+          "title": "All In Plan HP Plus",
+          "subtitle": "Caller has or wants the HP All-In Plan, which bundles printer and ink, or asks about HP+.",
+          "say": [
+            "what is the HP All-In Plan",
+            "I want to cancel my All-In Plan"
+          ],
+          "expect": "Navigator matches AllInPlanHPPlus. Caller has or wants the HP All-In Plan, which bundles printer and ink, or asks about HP+.",
+          "passWhen": [
+            "Recognized intent is AllInPlanHPPlus",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: AllInPlanHPPlus, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "AllInPlanHPPlus"
             }
           ]
         }
@@ -97,17 +251,16 @@ window.DEMO_LIBRARY = {
       "items": [
         {
           "title": "Order Status Delivery",
-          "subtitle": "Has an HP Store order and wants status/tracking, to change it, to report a delivery…",
+          "subtitle": "Caller already placed an HP Store order and asks about its status, tracking, delivery, cha…",
           "say": [
             "where is my order",
-            "i want to track my order",
-            "when will my laptop arrive"
+            "my package arrived damaged"
           ],
-          "expect": "Navigator classifies this as OrderStatusDelivery. Intent description: Caller has an HP Store order and wants status/tracking, to change it, to report a delivery problem (missing, damaged, wrong item), an invoice/receipt, or to question a charge on that order. If Order number has not been provided, ask for that and provide it to the agent.",
+          "expect": "Navigator matches OrderStatusDelivery. Caller already placed an HP Store order and asks about its status, tracking, delivery, changes, invoice or a charge.",
           "passWhen": [
             "Recognized intent is OrderStatusDelivery",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: OrderStatusDelivery, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -118,17 +271,16 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Returns Refunds Cancellations",
-          "subtitle": "Wants to cancel an HP Store order, return or exchange a product, or check…",
+          "subtitle": "Caller wants to cancel an HP Store order, return or exchange a product, or check on a retu…",
           "say": [
-            "i want to return my laptop",
-            "how do i start a return",
-            "what's your return policy"
+            "I want to return my laptop",
+            "where is my refund"
           ],
-          "expect": "Navigator classifies this as ReturnsRefundsCancellations. Intent description: Caller wants to cancel an HP Store order, return or exchange a product, or check return/refund status. Not subscription cancellations.",
+          "expect": "Navigator matches ReturnsRefundsCancellations. Caller wants to cancel an HP Store order, return or exchange a product, or check on a return or refund.",
           "passWhen": [
             "Recognized intent is ReturnsRefundsCancellations",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ReturnsRefundsCancellations, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -145,17 +297,16 @@ window.DEMO_LIBRARY = {
       "items": [
         {
           "title": "Warranty Care Packs",
-          "subtitle": "Wants to check, register, correct or extend warranty coverage (HP Care Pack,…",
+          "subtitle": "Caller wants to check, register or extend warranty coverage, buy or use an HP Care Pack, o…",
           "say": [
             "is my laptop still under warranty",
-            "check my warranty",
-            "when does my warranty expire"
+            "I want to buy a Care Pack"
           ],
-          "expect": "Navigator classifies this as WarrantyCarePacks. Intent description: Caller wants to check, register, correct or extend warranty coverage (HP Care Pack, accidental damage protection) or file an accidental damage claim. Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches WarrantyCarePacks. Caller wants to check, register or extend warranty coverage, buy or use an HP Care Pack, or file an accidental damage claim.",
           "passWhen": [
             "Recognized intent is WarrantyCarePacks",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: WarrantyCarePacks, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -166,17 +317,16 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Repair Service Cases",
-          "subtitle": "Needs a repair or onsite service, repair status, replacement parts, or is following up…",
+          "subtitle": "Caller needs a device repaired or serviced, wants repair status or replacement parts, or i…",
           "say": [
-            "i need to send my laptop in for repair",
-            "how do i get my computer fixed",
-            "can someone come fix my printer"
+            "I need to send my laptop in for repair",
+            "what's the status of my repair case"
           ],
-          "expect": "Navigator classifies this as RepairServiceCases. Intent description: Caller needs a repair or onsite service, repair status, replacement parts, or is following up on an existing case. Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches RepairServiceCases. Caller needs a device repaired or serviced, wants repair status or replacement parts, or is following up on an existing support case.",
           "passWhen": [
             "Recognized intent is RepairServiceCases",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: RepairServiceCases, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -193,17 +343,16 @@ window.DEMO_LIBRARY = {
       "items": [
         {
           "title": "PC Tech Support",
-          "subtitle": "Has a technical problem with an HP laptop, desktop, all-in-one or gaming PC",
+          "subtitle": "Caller has a technical problem with an HP laptop, desktop, all-in-one computer or gaming P…",
           "say": [
             "my laptop won't turn on",
-            "computer is dead",
-            "it won't boot up"
+            "my computer keeps crashing"
           ],
-          "expect": "Navigator classifies this as PCTechSupport. Intent description: Caller has a technical problem with an HP laptop, desktop, all-in-one or gaming PC: power/boot, performance, crashes, battery, screen, keyboard/touchpad, Wi-Fi/Bluetooth, audio/camera, passwords/BitLocker, reset/recovery, ports, setup, overheating, gaming performance. Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches PCTechSupport. Caller has a technical problem with an HP laptop, desktop, all-in-one computer or gaming PC, such as not turning on, running slow, crashing, or battery, screen, keyboard, Wi-Fi, sound, password or reset issues.",
           "passWhen": [
             "Recognized intent is PCTechSupport",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: PCTechSupport, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -214,17 +363,17 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Printer Tech Support",
-          "subtitle": "Has a problem with an HP printer",
+          "subtitle": "Caller reports a malfunction with an HP printer: setup failing, Wi-Fi, offline or not prin…",
           "say": [
-            "i need help setting up my new printer",
-            "how do i install my printer",
-            "setting up printer"
+            "my printer says offline",
+            "I keep getting a paper jam"
           ],
-          "expect": "Navigator classifies this as PrinterTechSupport. Intent description: Caller has a problem with an HP printer: setup, Wi-Fi, offline/not printing, paper jams, print quality, cartridge errors, scan/copy/fax, error codes or lights, printing from phone/Mac, Smart Tank ink system. Clarify if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches PrinterTechSupport. Caller reports a malfunction with an HP printer: setup failing, Wi-Fi, offline or not printing, paper jams, print quality, scanning, faxing, error codes or cartridge errors.",
           "passWhen": [
             "Recognized intent is PrinterTechSupport",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "A request to buy ink is never classified here",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: PrinterTechSupport, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -235,17 +384,16 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Accessories Gaming Support",
-          "subtitle": "Has a problem with an HP, HyperX or Poly accessory",
+          "subtitle": "Caller has a problem with an HP, HyperX or Poly accessory: monitor, headset, keyboard, mou…",
           "say": [
             "my monitor says no signal",
-            "my hp monitor won't turn on",
-            "the monitor keeps flickering"
+            "my HyperX headset mic isn't working"
           ],
-          "expect": "Navigator classifies this as AccessoriesGamingSupport. Intent description: Caller has a problem with an HP, HyperX or Poly accessory: monitor, headset, keyboard, mouse, controller or docking station. Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches AccessoriesGamingSupport. Caller has a problem with an HP, HyperX or Poly accessory: monitor, headset, keyboard, mouse, controller or docking station.",
           "passWhen": [
             "Recognized intent is AccessoriesGamingSupport",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: AccessoriesGamingSupport, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -256,17 +404,16 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Software Drivers Security",
-          "subtitle": "Needs drivers/BIOS/firmware, help with HP apps (HP Smart, HP Support Assistant, myHP,…",
+          "subtitle": "Caller needs drivers, BIOS or firmware updates, help with an HP app (HP Smart, HP Support…",
           "say": [
-            "i need drivers for my laptop",
-            "how do i update the bios",
-            "where can i download the printer driver"
+            "I need drivers for my laptop",
+            "how do I update the BIOS"
           ],
-          "expect": "Navigator classifies this as SoftwareDriversSecurity. Intent description: Caller needs drivers/BIOS/firmware, help with HP apps (HP Smart, HP Support Assistant, myHP, AI Companion), virus/antivirus issues, or Windows/Office activation.",
+          "expect": "Navigator matches SoftwareDriversSecurity. Caller needs drivers, BIOS or firmware updates, help with an HP app (HP Smart, HP Support Assistant, myHP), virus or antivirus help, or Windows or Office activation.",
           "passWhen": [
             "Recognized intent is SoftwareDriversSecurity",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: SoftwareDriversSecurity, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -277,17 +424,16 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Product Info How To",
-          "subtitle": "Asks about product specs/features, compatibility, upgrades, manuals/how-to, or needs…",
+          "subtitle": "Caller asks about a product's specs, features, compatibility or upgrades, wants a manual o…",
           "say": [
-            "how much ram does my laptop have",
-            "what processor is in my computer",
-            "what are the specs"
+            "how much RAM does my laptop have",
+            "where do I find my serial number"
           ],
-          "expect": "Navigator classifies this as ProductInfoHowTo. Intent description: Caller asks about product specs/features, compatibility, upgrades, manuals/how-to, or needs help finding a serial/product number. Clarify with customer what product they are calling about (ProductType) and if they are an business customer or not (CustomerType)",
+          "expect": "Navigator matches ProductInfoHowTo. Caller asks about a product's specs, features, compatibility or upgrades, wants a manual or how-to help, or needs to find a serial or product number, without reporting a problem. A question about what a product has or how to use it is enough.",
           "passWhen": [
             "Recognized intent is ProductInfoHowTo",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ProductInfoHowTo, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -299,64 +445,21 @@ window.DEMO_LIBRARY = {
       ]
     },
     {
-      "title": "Subscriptions and account",
-      "icon": "person",
+      "title": "Account, recycling and info",
+      "icon": "info",
       "items": [
         {
-          "title": "Instant Ink",
-          "subtitle": "Asks about HP Instant Ink",
-          "say": [
-            "how does instant ink work",
-            "i want to sign up for instant ink",
-            "instant ink"
-          ],
-          "expect": "Navigator classifies this as InstantInk. Intent description: Caller asks about HP Instant Ink: enrolling, changing plan, cancelling, billing, ink shipments, or moving the subscription to another printer. Clarify with customer  if they are an business customer or not (CustomerType)",
-          "passWhen": [
-            "Recognized intent is InstantInk",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "InstantInk"
-            }
-          ]
-        },
-        {
-          "title": "All In Plan HP Plus",
-          "subtitle": "Asks about the HP All-In Plan printer subscription (enroll, manage, cancel, return) or…",
-          "say": [
-            "what is the hp all in plan",
-            "i want to rent a printer",
-            "how does the printer subscription work"
-          ],
-          "expect": "Navigator classifies this as AllInPlanHPPlus. Intent description: Caller asks about the HP All-In Plan printer subscription (enroll, manage, cancel, return) or HP+ printer requirements and benefits.",
-          "passWhen": [
-            "Recognized intent is AllInPlanHPPlus",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "AllInPlanHPPlus"
-            }
-          ]
-        },
-        {
           "title": "HP Account",
-          "subtitle": "Has an HP online account issue",
+          "subtitle": "Caller has a problem with their HP online account: signing in, password, verification code…",
           "say": [
-            "i can't log in to my hp account",
-            "forgot my hp account password",
-            "reset my password"
+            "I can't log in to my HP account",
+            "reset my HP account password"
           ],
-          "expect": "Navigator classifies this as HPAccount. Intent description: Caller has an HP online account issue: sign-in/password, profile or communication preferences, or a privacy/data request.",
+          "expect": "Navigator matches HPAccount. Caller has a problem with their HP online account: signing in, password, verification codes, a locked account, profile or email preferences, or a privacy or data request.",
           "passWhen": [
             "Recognized intent is HPAccount",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: HPAccount, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -367,22 +470,41 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Recycle Trade In",
-          "subtitle": "Wants to recycle HP hardware or cartridges, or trade in a device for credit",
+          "subtitle": "Caller wants to recycle HP hardware, batteries or empty cartridges, or trade in a device f…",
           "say": [
-            "how do i recycle my old printer",
-            "recycle ink cartridges",
-            "where can i drop off old computers"
+            "how do I recycle my old printer",
+            "can I trade in my laptop"
           ],
-          "expect": "Navigator classifies this as RecycleTradeIn. Intent description: Caller wants to recycle HP hardware or cartridges, or trade in a device for credit.",
+          "expect": "Navigator matches RecycleTradeIn. Caller wants to recycle HP hardware, batteries or empty cartridges, or trade in a device for credit.",
           "passWhen": [
             "Recognized intent is RecycleTradeIn",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: RecycleTradeIn, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
               "label": "intent",
               "value": "RecycleTradeIn"
+            }
+          ]
+        },
+        {
+          "title": "General Info Redirect",
+          "subtitle": "Caller wants HP hours, contact details or where to buy in stores, or is calling about some…",
+          "say": [
+            "what are your hours",
+            "I'm calling about HP Enterprise servers"
+          ],
+          "expect": "Navigator matches GeneralInfoRedirect. Caller wants HP hours, contact details or where to buy in stores, or is calling about something outside consumer and small-business support, such as Hewlett Packard Enterprise, careers, investors, press or partners.",
+          "passWhen": [
+            "Recognized intent is GeneralInfoRedirect",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: GeneralInfoRedirect, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "GeneralInfoRedirect"
             }
           ]
         }
@@ -394,17 +516,16 @@ window.DEMO_LIBRARY = {
       "items": [
         {
           "title": "Safety Recall",
-          "subtitle": "Reports a safety hazard (swelling battery, smoke, burning smell, sparks, fire, shock,…",
+          "subtitle": "Caller reports a safety hazard such as a swelling battery, smoke, burning smell, sparks, f…",
           "say": [
             "my laptop battery is swelling",
-            "my laptop is smoking",
             "there's a burning smell from my printer"
           ],
-          "expect": "Navigator classifies this as SafetyRecall. Intent description: Caller reports a safety hazard (swelling battery, smoke, burning smell, sparks, fire, shock, injury) or asks about a recall or safety notice. Highest priority.",
+          "expect": "Navigator matches SafetyRecall. Caller reports a safety hazard such as a swelling battery, smoke, burning smell, sparks, fire, electric shock or injury, or asks about a recall.",
           "passWhen": [
             "Recognized intent is SafetyRecall",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: SafetyRecall, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -415,17 +536,16 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Scam Fraud",
-          "subtitle": "Reports or asks about a suspicious call, pop-up, email or person claiming to be HP, or…",
+          "subtitle": "Caller reports or asks about a suspicious call, pop-up, email or person claiming to be HP,…",
           "say": [
-            "someone called saying they were from hp",
-            "i think i got scammed",
-            "a pop up told me to call hp support"
+            "someone called saying they were from HP",
+            "a pop-up told me to call HP support"
           ],
-          "expect": "Navigator classifies this as ScamFraud. Intent description: Caller reports or asks about a suspicious call, pop-up, email or person claiming to be HP, or a fraudulent order on their account.",
+          "expect": "Navigator matches ScamFraud. Caller reports or asks about a suspicious call, pop-up, email or person claiming to be HP, remote access given to a stranger, or a fraudulent order on their account.",
           "passWhen": [
             "Recognized intent is ScamFraud",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ScamFraud, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
@@ -436,49 +556,21 @@ window.DEMO_LIBRARY = {
         },
         {
           "title": "Complaint Escalation",
-          "subtitle": "Wants to complain, give feedback, reach a supervisor/executive, or mentions legal or…",
+          "subtitle": "Caller wants to complain, give feedback, speak to a supervisor or executive, or mentions l…",
           "say": [
-            "i want to file a complaint",
-            "this is ridiculous i've called five times",
-            "i'm very unhappy with hp"
+            "I want to speak to a supervisor",
+            "I've called five times and nobody helps"
           ],
-          "expect": "Navigator classifies this as ComplaintEscalation. Intent description: Caller wants to complain, give feedback, reach a supervisor/executive, or mentions legal or regulatory action.",
+          "expect": "Navigator matches ComplaintEscalation. Caller wants to complain, give feedback, speak to a supervisor or executive, or mentions legal or regulatory action. Frustration about repeated failed help, or asking for a supervisor, is enough.",
           "passWhen": [
             "Recognized intent is ComplaintEscalation",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ComplaintEscalation, Attributes: …\" listing what was captured"
           ],
           "inputs": [
             {
               "label": "intent",
               "value": "ComplaintEscalation"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "General information",
-      "icon": "info",
-      "items": [
-        {
-          "title": "General Info Redirect",
-          "subtitle": "Wants hours, contact details or where to buy in stores, or is calling about something…",
-          "say": [
-            "what are your hours",
-            "is there a store near me",
-            "where can i buy hp products in person"
-          ],
-          "expect": "Navigator classifies this as GeneralInfoRedirect. Intent description: Caller wants hours, contact details or where to buy in stores, or is calling about something outside consumer/SMB support (Hewlett Packard Enterprise, careers, investors, press, partners).",
-          "passWhen": [
-            "Recognized intent is GeneralInfoRedirect",
-            "Asks any clarifying question the description calls for",
-            "Routes to the right place without asking the caller to repeat themselves"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "GeneralInfoRedirect"
             }
           ]
         }
