@@ -3,7 +3,7 @@ window.DEMO_CONFIG = {
   // --- Genesys Cloud Web Messenger -------------------------------------------------------
   // Admin > Message > Messenger Deployments > (deployment) > copy these from the snippet.
   messenger: {
-    deploymentId: "7d15edb3-6b6a-4277-a1a1-bdbc4c676295",
+    deploymentId: "c5bbd5e4-436b-44ba-bbcd-30ebf122bb40",
     environment: "prod", // e.g. prod, prod-usw2, prod-euw1 (must match the snippet)
     bootstrapUrl: "https://apps.mypurecloud.com/genesys-bootstrap/genesys.min.js"
   },
