@@ -42,7 +42,7 @@ window.DEMO_CONFIG = {
     infoCard: {
       title: "How to test",
       rows: [
-        { label: "Intents", value: "23" },
+        { label: "Intents", value: "23 in 3 categories" },
         { label: "Clarifies", value: "Ink type, product type, personal or business" },
         { label: "Readout", value: "Intent Recognized: <intent>, Attributes: <values>" },
         { label: "Tip", value: "Start with \"Disambiguation Examples\", then try your own phrasing" }

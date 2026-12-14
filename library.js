@@ -1,4 +1,4 @@
-// Built from the HP Navigator flow (one category, 23 intents) and its disambiguation design:
+// Built from the HP Navigator flow (3 categories, 23 intents) and its disambiguation design:
 // ink question, product question, segment asked only when missing, readout + reset per loop.
 window.DEMO_LIBRARY = {
   "sections": [
@@ -72,7 +72,7 @@ window.DEMO_LIBRARY = {
       ]
     },
     {
-      "title": "Shopping and pricing",
+      "title": "HP Shopping & Supplies",
       "icon": "money",
       "items": [
         {
@@ -175,13 +175,7 @@ window.DEMO_LIBRARY = {
               "value": "BusinessAccountPricing"
             }
           ]
-        }
-      ]
-    },
-    {
-      "title": "Ink and subscriptions",
-      "icon": "person",
-      "items": [
+        },
         {
           "title": "Ink Toner Supplies",
           "subtitle": "Caller wants individual HP ink or toner cartridges or paper as a one-time purchase, or a r…",
@@ -246,99 +240,7 @@ window.DEMO_LIBRARY = {
       ]
     },
     {
-      "title": "Orders and returns",
-      "icon": "list",
-      "items": [
-        {
-          "title": "Order Status Delivery",
-          "subtitle": "Caller already placed an HP Store order and asks about its status, tracking, delivery, cha…",
-          "say": [
-            "where is my order",
-            "my package arrived damaged"
-          ],
-          "expect": "Navigator matches OrderStatusDelivery. Caller already placed an HP Store order and asks about its status, tracking, delivery, changes, invoice or a charge.",
-          "passWhen": [
-            "Recognized intent is OrderStatusDelivery",
-            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
-            "Ends with \"Intent Recognized: OrderStatusDelivery, Attributes: …\" listing what was captured"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "OrderStatusDelivery"
-            }
-          ]
-        },
-        {
-          "title": "Returns Refunds Cancellations",
-          "subtitle": "Caller wants to cancel an HP Store order, return or exchange a product, or check on a retu…",
-          "say": [
-            "I want to return my laptop",
-            "where is my refund"
-          ],
-          "expect": "Navigator matches ReturnsRefundsCancellations. Caller wants to cancel an HP Store order, return or exchange a product, or check on a return or refund.",
-          "passWhen": [
-            "Recognized intent is ReturnsRefundsCancellations",
-            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
-            "Ends with \"Intent Recognized: ReturnsRefundsCancellations, Attributes: …\" listing what was captured"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "ReturnsRefundsCancellations"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Warranty and repair",
-      "icon": "shield",
-      "items": [
-        {
-          "title": "Warranty Care Packs",
-          "subtitle": "Caller wants to check, register or extend warranty coverage, buy or use an HP Care Pack, o…",
-          "say": [
-            "is my laptop still under warranty",
-            "I want to buy a Care Pack"
-          ],
-          "expect": "Navigator matches WarrantyCarePacks. Caller wants to check, register or extend warranty coverage, buy or use an HP Care Pack, or file an accidental damage claim.",
-          "passWhen": [
-            "Recognized intent is WarrantyCarePacks",
-            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
-            "Ends with \"Intent Recognized: WarrantyCarePacks, Attributes: …\" listing what was captured"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "WarrantyCarePacks"
-            }
-          ]
-        },
-        {
-          "title": "Repair Service Cases",
-          "subtitle": "Caller needs a device repaired or serviced, wants repair status or replacement parts, or i…",
-          "say": [
-            "I need to send my laptop in for repair",
-            "what's the status of my repair case"
-          ],
-          "expect": "Navigator matches RepairServiceCases. Caller needs a device repaired or serviced, wants repair status or replacement parts, or is following up on an existing support case.",
-          "passWhen": [
-            "Recognized intent is RepairServiceCases",
-            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
-            "Ends with \"Intent Recognized: RepairServiceCases, Attributes: …\" listing what was captured"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "RepairServiceCases"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Technical support",
+      "title": "HP Support & Repair",
       "icon": "phone",
       "items": [
         {
@@ -441,13 +343,93 @@ window.DEMO_LIBRARY = {
               "value": "ProductInfoHowTo"
             }
           ]
+        },
+        {
+          "title": "Warranty Care Packs",
+          "subtitle": "Caller wants to check, register or extend warranty coverage, buy or use an HP Care Pack, o…",
+          "say": [
+            "is my laptop still under warranty",
+            "I want to buy a Care Pack"
+          ],
+          "expect": "Navigator matches WarrantyCarePacks. Caller wants to check, register or extend warranty coverage, buy or use an HP Care Pack, or file an accidental damage claim.",
+          "passWhen": [
+            "Recognized intent is WarrantyCarePacks",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: WarrantyCarePacks, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "WarrantyCarePacks"
+            }
+          ]
+        },
+        {
+          "title": "Repair Service Cases",
+          "subtitle": "Caller needs a device repaired or serviced, wants repair status or replacement parts, or i…",
+          "say": [
+            "I need to send my laptop in for repair",
+            "what's the status of my repair case"
+          ],
+          "expect": "Navigator matches RepairServiceCases. Caller needs a device repaired or serviced, wants repair status or replacement parts, or is following up on an existing support case.",
+          "passWhen": [
+            "Recognized intent is RepairServiceCases",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: RepairServiceCases, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "RepairServiceCases"
+            }
+          ]
         }
       ]
     },
     {
-      "title": "Account, recycling and info",
-      "icon": "info",
+      "title": "HP Orders, Account & Escalation",
+      "icon": "list",
       "items": [
+        {
+          "title": "Order Status Delivery",
+          "subtitle": "Caller already placed an HP Store order and asks about its status, tracking, delivery, cha…",
+          "say": [
+            "where is my order",
+            "my package arrived damaged"
+          ],
+          "expect": "Navigator matches OrderStatusDelivery. Caller already placed an HP Store order and asks about its status, tracking, delivery, changes, invoice or a charge.",
+          "passWhen": [
+            "Recognized intent is OrderStatusDelivery",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: OrderStatusDelivery, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "OrderStatusDelivery"
+            }
+          ]
+        },
+        {
+          "title": "Returns Refunds Cancellations",
+          "subtitle": "Caller wants to cancel an HP Store order, return or exchange a product, or check on a retu…",
+          "say": [
+            "I want to return my laptop",
+            "where is my refund"
+          ],
+          "expect": "Navigator matches ReturnsRefundsCancellations. Caller wants to cancel an HP Store order, return or exchange a product, or check on a return or refund.",
+          "passWhen": [
+            "Recognized intent is ReturnsRefundsCancellations",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: ReturnsRefundsCancellations, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "ReturnsRefundsCancellations"
+            }
+          ]
+        },
         {
           "title": "HP Account",
           "subtitle": "Caller has a problem with their HP online account: signing in, password, verification code…",
@@ -488,32 +470,6 @@ window.DEMO_LIBRARY = {
             }
           ]
         },
-        {
-          "title": "General Info Redirect",
-          "subtitle": "Caller wants HP hours, contact details or where to buy in stores, or is calling about some…",
-          "say": [
-            "what are your hours",
-            "I'm calling about HP Enterprise servers"
-          ],
-          "expect": "Navigator matches GeneralInfoRedirect. Caller wants HP hours, contact details or where to buy in stores, or is calling about something outside consumer and small-business support, such as Hewlett Packard Enterprise, careers, investors, press or partners.",
-          "passWhen": [
-            "Recognized intent is GeneralInfoRedirect",
-            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
-            "Ends with \"Intent Recognized: GeneralInfoRedirect, Attributes: …\" listing what was captured"
-          ],
-          "inputs": [
-            {
-              "label": "intent",
-              "value": "GeneralInfoRedirect"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Safety, fraud and escalation",
-      "icon": "shield",
-      "items": [
         {
           "title": "Safety Recall",
           "subtitle": "Caller reports a safety hazard such as a swelling battery, smoke, burning smell, sparks, f…",
@@ -571,6 +527,26 @@ window.DEMO_LIBRARY = {
             {
               "label": "intent",
               "value": "ComplaintEscalation"
+            }
+          ]
+        },
+        {
+          "title": "General Info Redirect",
+          "subtitle": "Caller wants HP hours, contact details or where to buy in stores, or is calling about some…",
+          "say": [
+            "what are your hours",
+            "I'm calling about HP Enterprise servers"
+          ],
+          "expect": "Navigator matches GeneralInfoRedirect. Caller wants HP hours, contact details or where to buy in stores, or is calling about something outside consumer and small-business support, such as Hewlett Packard Enterprise, careers, investors, press or partners.",
+          "passWhen": [
+            "Recognized intent is GeneralInfoRedirect",
+            "Asks \"Is this for personal use or for a business?\" only if you didn't already say personal, home, business or company",
+            "Ends with \"Intent Recognized: GeneralInfoRedirect, Attributes: …\" listing what was captured"
+          ],
+          "inputs": [
+            {
+              "label": "intent",
+              "value": "GeneralInfoRedirect"
             }
           ]
         }
